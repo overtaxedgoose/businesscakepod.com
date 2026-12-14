@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask a question — BusinessCake</title>
+<meta name="description" content="Send Patrick and Will a question to answer on the pod. Give us the context: what you are working on, and what is behind the question.">
+<link rel="canonical" href="https://businesscakepod.com/ask/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ask a question — BusinessCake">
+<meta property="og:description" content="Send Patrick and Will a question to answer on the pod. Give us the context: what you are working on, and what is behind the question.">
+<meta property="og:url" content="https://businesscakepod.com/ask/">
+<meta property="og:image" content="https://businesscakepod.com/img/businesscake-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon-180.png">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="alternate" type="application/rss+xml" title="BusinessCake" href="https://bild-network.s3.amazonaws.com/public/podcast-rss-feed/bild-podcast.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="mark" href="../">BusinessCake</a>
+    <nav aria-label="Main">
+      <a href="../episodes/">Episodes</a>
+      <a href="../#about">About</a>
+      <a href="../#involved">Get involved</a>
+      <a class="btn btn-small" href="../#listen">Subscribe</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="label">Get involved</p>
+      <h1>Ask a question</h1>
+      <p class="lede">Send Patrick and Will a question to answer on the pod. Give us the context: what you are working on, and what is behind the question.</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <form class="pod-form" action="https://api.web3forms.com/submit" method="POST" data-thanks="Your question is in. Listen for it on an upcoming episode.">
+        <input type="hidden" name="access_key" value="6c26221d-d6b2-456a-8d2a-478057f9edc3">
+        <input type="hidden" name="subject" value="BusinessCake listener question">
+        <input type="hidden" name="from_name" value="businesscakepod.com">
+        <input type="checkbox" name="botcheck" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="field"><label for="ask-0">Your question</label><textarea id="ask-0" name="Question" rows="5" required></textarea></div>
+        <div class="field"><label for="ask-1">The context</label><p class="hint" id="ask-1-hint">What are you working on, and what is behind the question? The more we know, the better the answer.</p><textarea id="ask-1" name="Context" rows="5" required aria-describedby="ask-1-hint"></textarea></div>
+        <div class="field"><label for="ask-2">Your name</label><p class="hint" id="ask-2-hint">Optional</p><input id="ask-2" type="text" name="name" aria-describedby="ask-2-hint" autocomplete="name"></div>
+        <div class="field"><label for="ask-3">Your email</label><p class="hint" id="ask-3-hint">Optional, in case we have a follow-up question</p><input id="ask-3" type="email" name="email" aria-describedby="ask-3-hint" autocomplete="email"></div>
+        <fieldset class="field"><legend>OK to say your name on the show?</legend><div class="choices"><label class="choice"><input type="radio" name="OK to say name on the show" value="Yes"> Yes</label><label class="choice"><input type="radio" name="OK to say name on the show" value="No"> No</label></div></fieldset>
+        <button class="btn" type="submit">Send question</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+  <script src="../js/forms.js"></script>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© Bild Network</span>
+    <span><a href="https://www.reddit.com/r/businesscake/">r/businesscake</a> · BusinessCake is a <a href="https://bildnetwork.org/">/bild/</a> podcast.</span>
+  </div>
+</footer>
+</body>
+</html>

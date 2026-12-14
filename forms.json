@@ -1,10 +1,8 @@
 {
   "nominate": {
-    "url": "",
-    "height": 1500
+    "access_key": "47c55f54-ec77-4dbc-b225-5093b424cdc3"
   },
   "ask": {
-    "url": "",
-    "height": 1300
+    "access_key": "6c26221d-d6b2-456a-8d2a-478057f9edc3"
   }
 }

@@ -73,9 +73,26 @@ a:focus-visible, audio:focus-visible { outline: 3px solid var(--bulb); outline-o
 .card p { margin: 8px 0 18px; }
 .card-go { margin-top: auto; font-weight: 700; color: var(--blue-deep); }
 .card-go::after { content: " →"; }
-.form-embed { max-width: 720px; margin: 0 auto; }
-.form-embed iframe { display: block; width: 100%; border: 0; }
-.form-alt { font-size: 16px; }
+.pod-form, .form-done { max-width: 680px; }
+.field { margin: 0 0 22px; padding: 0; border: 0; min-width: 0; }
+.field label, .field legend { display: block; font-weight: 700; font-size: 18px; padding: 0; margin-bottom: 6px; }
+.opt { font-weight: 500; font-size: 15px; color: #5b5e66; }
+.hint { margin: -2px 0 8px; font-size: 16px; color: #4a4d55; }
+.field input[type=text], .field input[type=email], .field textarea { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 12px 14px; }
+.field textarea { resize: vertical; min-height: 130px; }
+.field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.choices { display: flex; gap: 12px; }
+.choice { display: inline-flex !important; align-items: center; gap: 8px; font-weight: 500 !important; margin: 0 !important; border: 2px solid var(--ink); border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+.choice:has(input:checked) { background: var(--ink); color: #fff; }
+.choice input { accent-color: var(--blue); width: 18px; height: 18px; margin: 0; }
+.trap { position: absolute; left: -9999px; }
+.pod-form .btn { font: inherit; font-weight: 700; cursor: pointer; }
+.pod-form .btn:disabled { opacity: .55; cursor: default; }
+.form-status { min-height: 1.6em; margin: 14px 0 0; font-weight: 600; }
+.form-error { color: #b3261e; }
+.form-done { border: 2px solid var(--ink); border-radius: 16px; padding: 28px; background: #e9f1f6; }
+.form-done h2 { margin-bottom: 10px; }
+.form-done p { margin: 0; }
 .page-head .lede { max-width: 36em; }
 
 /* Episodes */

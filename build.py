@@ -23,21 +23,49 @@ APPLE = "https://podcasts.apple.com/us/podcast/businesscake/id1772328085"
 SPOTIFY = "https://open.spotify.com/show/2lxX6n3QRc96jrM6bSVq72"
 BILD = "https://bildnetwork.org/"
 REDDIT = "https://www.reddit.com/r/businesscake/"
-# The two listener forms. Each is a Google Form whose link goes in forms.json;
-# a form with no link yet is left off the site entirely.
+# The two listener forms. Each is sent by Web3Forms to the inbox behind its
+# access key in forms.json (the key is public by design). A form with no key
+# is left off the site entirely.
+WEB3FORMS = "https://api.web3forms.com/submit"
+YES_NO = ("Yes", "No")
 FORMS = {
     "nominate": {
-        "dir": "nominate", "nav": "Nominate a guest", "title": "Nominate a guest",
+        "dir": "nominate", "title": "Nominate a guest",
         "intro": "Know someone who should be on BusinessCake? Tell us who they are and why.",
         "card": "Know someone who should be on the show? Tell us who and why.",
+        "subject": "BusinessCake guest nomination",
+        "button": "Send nomination",
+        "thanks": "Your nomination is in. Patrick and Will read every one.",
+        "fields": [
+            ("name", "Your name", "text", True, "", "name"),
+            ("email", "Your email", "email", True, "", "email"),
+            ("Nominee", "Who are you nominating?", "text", True, "", ""),
+            ("What they do", "What do they do?", "text", False, "Company, role or project", ""),
+            ("Why", "Why would they be a great guest?", "textarea", True, "", ""),
+            ("How to reach them", "How can we reach them?", "text", False, "An email, website or social link", ""),
+            ("Nominee knows", "Do they know you are nominating them?", "radio", False, "", ""),
+        ],
     },
     "ask": {
-        "dir": "ask", "nav": "Ask a question", "title": "Ask a question",
+        "dir": "ask", "title": "Ask a question",
         "intro": "Send Patrick and Will a question to answer on the pod. Give us the context: "
                  "what you are working on, and what is behind the question.",
         "card": "Send a question for Patrick and Will to answer on the pod, with the context behind it.",
+        "subject": "BusinessCake listener question",
+        "button": "Send question",
+        "thanks": "Your question is in. Listen for it on an upcoming episode.",
+        "fields": [
+            ("Question", "Your question", "textarea", True, "", ""),
+            ("Context", "The context", "textarea", True,
+             "What are you working on, and what is behind the question? The more we know, the better the answer.", ""),
+            ("name", "Your name", "text", False, "Optional", "name"),
+            ("email", "Your email", "email", False, "Optional, in case we have a follow-up question", "email"),
+            ("OK to say name on the show", "OK to say your name on the show?", "radio", False, "", ""),
+        ],
     },
 }
+
+
 ITUNES = {"itunes": "http://www.itunes.com/dtds/podcast-1.0.dtd"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
@@ -119,16 +147,30 @@ def episode_html(ep, clamp):
 
 
 def load_forms():
-    """FORMS entries that have a Google Form link in forms.json."""
+    """FORMS entries that have a Web3Forms access key in forms.json."""
     cfg = json.loads((ROOT / "forms.json").read_text(encoding="utf-8"))
-    live = {}
-    for key, form in FORMS.items():
-        url = cfg.get(key, {}).get("url", "").strip()
-        if url:
-            if "embedded=true" not in url:
-                url += ("&" if "?" in url else "?") + "embedded=true"
-            live[key] = dict(form, url=url, height=int(cfg[key].get("height", 1400)))
-    return live
+    return {key: dict(form, key=cfg[key]["access_key"].strip())
+            for key, form in FORMS.items() if cfg.get(key, {}).get("access_key", "").strip()}
+
+
+def field_html(prefix, index, field):
+    name, label, kind, required, hint, auto = field
+    fid = f"{prefix}-{index}"
+    req = " required" if required else ""
+    mark = "" if required or kind == "radio" or "Optional" in hint else ' <span class="opt">optional</span>'
+    hint_html = f'<p class="hint" id="{fid}-hint">{esc(hint)}</p>' if hint else ""
+    described = f' aria-describedby="{fid}-hint"' if hint else ""
+    autoc = f' autocomplete="{auto}"' if auto else ""
+    if kind == "radio":
+        options = "".join(
+            f'<label class="choice"><input type="radio" name="{esc(name)}" value="{v}"> {v}</label>' for v in YES_NO)
+        return f'        <fieldset class="field"><legend>{esc(label)}</legend><div class="choices">{options}</div></fieldset>\n'
+    if kind == "textarea":
+        control = f'<textarea id="{fid}" name="{esc(name)}" rows="5"{req}{described}></textarea>'
+    else:
+        control = f'<input id="{fid}" type="{kind}" name="{esc(name)}"{req}{described}{autoc}>'
+    return (f'        <div class="field"><label for="{fid}">{esc(label)}{mark}</label>'
+            f'{hint_html}{control}</div>\n')
 
 
 def involved_band(root, forms):
@@ -156,6 +198,7 @@ def involved_band(root, forms):
 
 
 def form_page(form):
+    fields = "".join(field_html(form["dir"], n, f) for n, f in enumerate(form["fields"]))
     body = f"""  <section class="page-head">
     <div class="wrap">
       <p class="label">Get involved</p>
@@ -165,12 +208,17 @@ def form_page(form):
   </section>
   <section class="band">
     <div class="wrap">
-      <div class="form-embed">
-        <iframe src="{esc(form["url"])}" title="{esc(form["title"])} form" height="{form["height"]}" loading="lazy">Loading the form…</iframe>
-      </div>
-      <p class="center form-alt">Form not showing? <a href="{esc(form["url"].replace("embedded=true", "").rstrip("?&"))}">Open it in a new page</a>.</p>
+      <form class="pod-form" action="{WEB3FORMS}" method="POST" data-thanks="{esc(form["thanks"])}">
+        <input type="hidden" name="access_key" value="{esc(form["key"])}">
+        <input type="hidden" name="subject" value="{esc(form["subject"])}">
+        <input type="hidden" name="from_name" value="businesscakepod.com">
+        <input type="checkbox" name="botcheck" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+{fields}        <button class="btn" type="submit">{esc(form["button"])}</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
+  <script src="../js/forms.js"></script>
 """
     return page("../", form["dir"] + "/", f'{form["title"]} — BusinessCake', form["intro"], body)
 

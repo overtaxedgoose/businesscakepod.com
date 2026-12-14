@@ -13,11 +13,12 @@ Static files served by GitHub Pages from `main`.
 
 ## Listener forms
 
-"Nominate a guest" and "Ask a question" are Google Forms. Paste each form's
-link (Send > link) into `forms.json` and run the build: that adds the form's
-page (`nominate/`, `ask/`) and its card in the home page's Get involved
-section. A form with no link is left off the site. `height` is the height of
-the embedded form in pixels; raise it if the form scrolls inside its frame.
+"Nominate a guest" (`nominate/`) and "Ask a question" (`ask/`) are built by
+`build.py` from the `FORMS` table at its top: edit the fields there and run
+the build. Submissions are sent by Web3Forms to the inbox behind each form's
+access key in `forms.json`; those keys are public by design. A form with no
+key is left off the site. `js/forms.js` sends the form without leaving the
+page; the hidden `botcheck` box is Web3Forms' spam trap.
 
 ## DNS (Namecheap)
 
