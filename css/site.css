@@ -52,32 +52,47 @@ a:focus-visible, audio:focus-visible { outline: 3px solid var(--bulb); outline-o
 .lede { font-size: clamp(19px, 1.7vw, 23px); line-height: 1.5; margin: 22px 0 0; max-width: 30em; }
 .hero-art { background: var(--blue); border: 2px solid var(--ink); border-bottom: 0; border-radius: 18px 18px 0 0; overflow: hidden; }
 
-/* The bulb in the hero photo: a flickering glow and a few sparks. */
-.hero-art { position: relative; }
+/* The bulb in the hero photo burns like a sparkler: a crackling white core,
+   a flickering glow, and short bright streaks shooting out in every direction. */
+.hero-art { position: relative; container-type: inline-size; }
 .bulb { position: absolute; left: 52.3%; top: 45%; width: 0; height: 0; pointer-events: none; }
-.bulb b { position: absolute; left: 0; top: 0; width: 34cqw; height: 34cqw; margin: -17cqw 0 0 -17cqw; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,244,200,.85) 0, rgba(255,214,110,.45) 22%, rgba(255,200,80,.14) 48%, rgba(255,200,80,0) 70%);
-  mix-blend-mode: screen; animation: bulb-flicker 3.4s infinite; }
-.bulb i { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%; background: #fff6cf;
-  box-shadow: 0 0 6px 2px rgba(255,214,110,.9); opacity: 0; animation: bulb-spark var(--t) ease-out var(--w) infinite; }
-.hero-art { container-type: inline-size; }
-@keyframes bulb-flicker {
-  0%, 100% { opacity: .75; transform: scale(1); }
-  8% { opacity: 1; transform: scale(1.06); }
-  12% { opacity: .55; }
-  16% { opacity: .95; }
-  45% { opacity: .8; transform: scale(.97); }
-  52% { opacity: 1; transform: scale(1.08); }
-  56% { opacity: .6; }
-  60% { opacity: .9; }
-  82% { opacity: .7; transform: scale(1); }
+.bulb b { position: absolute; left: 0; top: 0; width: 36cqw; height: 36cqw; margin: -18cqw 0 0 -18cqw; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,246,210,.9) 0, rgba(255,214,110,.5) 20%, rgba(255,190,70,.16) 46%, rgba(255,190,70,0) 70%);
+  mix-blend-mode: screen; animation: sparkler-glow .9s steps(1) infinite; }
+.bulb u { position: absolute; left: 0; top: 0; width: 7cqw; height: 7cqw; margin: -3.5cqw 0 0 -3.5cqw; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0, #fff 18%, rgba(255,236,170,.9) 34%, rgba(255,214,110,0) 70%);
+  animation: sparkler-core .5s steps(1) infinite; }
+.bulb i { position: absolute; left: 0; top: -1px; width: 3.2cqw; height: 2px; border-radius: 2px; transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(255,170,60,0), #ffd76e 45%, #fff 100%);
+  filter: drop-shadow(0 0 3px rgba(255,214,110,.95)); opacity: 0;
+  animation: sparkler-streak var(--t) cubic-bezier(.1,.6,.3,1) var(--w) infinite; }
+.bulb i:nth-of-type(3n) { height: 1px; width: 2.2cqw; }
+.bulb i:nth-of-type(5n) { width: 4.4cqw; }
+@keyframes sparkler-glow {
+  0% { opacity: .8; transform: scale(1); }
+  11% { opacity: 1; transform: scale(1.07); }
+  22% { opacity: .62; transform: scale(.96); }
+  33% { opacity: .95; transform: scale(1.04); }
+  44% { opacity: .72; transform: scale(1); }
+  55% { opacity: 1; transform: scale(1.1); }
+  66% { opacity: .66; transform: scale(.97); }
+  77% { opacity: .9; transform: scale(1.03); }
+  88% { opacity: .75; transform: scale(1); }
 }
-@keyframes bulb-spark {
-  0% { opacity: 0; transform: rotate(var(--a)) translateX(6px) scale(1); }
-  12% { opacity: 1; }
-  100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * .2cqw)) scale(.3); }
+@keyframes sparkler-core {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  20% { opacity: .7; transform: scale(.75); }
+  40% { opacity: 1; transform: scale(1.3); }
+  60% { opacity: .8; transform: scale(.9); }
+  80% { opacity: 1; transform: scale(1.15); }
 }
-@media (prefers-reduced-motion: reduce) { .bulb b { animation: none; opacity: .8; } .bulb i { display: none; } }
+@keyframes sparkler-streak {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(1.5cqw) scaleX(.2); }
+  8% { opacity: 1; }
+  55% { opacity: 1; transform: rotate(var(--a)) translateX(calc(var(--d) * .15cqw)) scaleX(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--d) * .2cqw)) scaleX(.25); }
+}
+@media (prefers-reduced-motion: reduce) { .bulb b { animation: none; opacity: .8; } .bulb u, .bulb i { display: none; } }
 
 /* Ask the hosts feature */
 .feature { background: var(--navy); color: #fff; border-top: 2px solid var(--ink); padding: clamp(36px, 5vw, 60px) 0; }
