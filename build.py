@@ -47,7 +47,7 @@ FORMS = {
         ],
     },
     "ask": {
-        "dir": "ask", "title": "Ask a question",
+        "dir": "ask", "title": "Ask the hosts",
         "intro": "Send Patrick and Will a question to answer on the pod. Give us the context: "
                  "what you are working on, and what is behind the question.",
         "card": "Send a question for Patrick and Will to answer on the pod, with the context behind it.",
@@ -173,6 +173,24 @@ def field_html(prefix, index, field):
             f'{hint_html}{control}</div>\n')
 
 
+def ask_feature(forms):
+    """The home page's call to send the hosts a question."""
+    if "ask" not in forms:
+        return ""
+    return """  <section class="feature" id="ask">
+    <div class="wrap feature-in">
+      <div>
+        <p class="label">Ask the hosts</p>
+        <h2>Got a question for Patrick &amp; Will?</h2>
+        <p>Send it in with the context behind it, and they will answer it on the pod.</p>
+      </div>
+      <a class="btn btn-bulb" href="ask/">Ask your question</a>
+    </div>
+  </section>
+
+"""
+
+
 def involved_band(root, forms):
     cards = "".join(
         f"""        <a class="card" href="{root}{f["dir"]}/">
@@ -232,7 +250,7 @@ def listen_buttons(root, extra=""):
         </div>"""
 
 
-def page(root, path, title, description, body):
+def page(root, path, title, description, body, ask=True):
     url = f"{SITE}/{path}"
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -263,7 +281,8 @@ def page(root, path, title, description, body):
     <nav aria-label="Main">
       <a href="{root}episodes/">Episodes</a>
       <a href="{root or './'}#about">About</a>
-      <a href="{root or './'}#involved">Get involved</a>
+      <a href="{root or './'}#involved">Get involved</a>{f"""
+      <a class="nav-ask" href="{root}ask/">Ask the hosts</a>""" if ask else ""}
       <a class="btn btn-small" href="{root or './'}#listen">Subscribe</a>
     </nav>
   </div>
@@ -297,7 +316,7 @@ def home(description, episodes, forms):
     </div>
   </section>
 
-  <section class="band" id="episodes">
+{ask_feature(forms)}  <section class="band" id="episodes">
     <div class="wrap">
       <div class="band-head">
         <h2>Latest episodes</h2>
@@ -326,10 +345,10 @@ def home(description, episodes, forms):
     </div>
   </section>
 """
-    return page("", "", "BusinessCake — a podcast with Patrick & Will", description, body)
+    return page("", "", "BusinessCake — a podcast with Patrick & Will", description, body, "ask" in forms)
 
 
-def archive(description, episodes):
+def archive(description, episodes, forms):
     seasons = sorted({ep["season"] for ep in episodes}, reverse=True)
     blocks = ""
     for season in seasons:
@@ -353,7 +372,8 @@ def archive(description, episodes):
     </div>
   </section>
 """
-    return page("../", "episodes/", "Episodes — BusinessCake", f"Every episode of BusinessCake. {description}", body)
+    return page("../", "episodes/", "Episodes — BusinessCake", f"Every episode of BusinessCake. {description}", body,
+                "ask" in forms)
 
 
 def main():
@@ -366,7 +386,7 @@ def main():
         (ROOT / form["dir"]).mkdir(exist_ok=True)
         (ROOT / form["dir"] / "index.html").write_text(form_page(form), encoding="utf-8", newline="\n")
     (ROOT / "episodes").mkdir(exist_ok=True)
-    (ROOT / "episodes" / "index.html").write_text(archive(description, episodes), encoding="utf-8", newline="\n")
+    (ROOT / "episodes" / "index.html").write_text(archive(description, episodes, forms), encoding="utf-8", newline="\n")
     print(f"Built {len(episodes)} episodes; latest: {episodes[0]['code']} {episodes[0]['title']}")
 
 

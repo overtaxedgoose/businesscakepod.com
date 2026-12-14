@@ -24,12 +24,16 @@ h2 { font-size: clamp(34px, 4.6vw, 56px); }
 .label { font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 14px; color: var(--blue-deep); }
 
 /* Header */
-.top { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 2px solid var(--ink); }
+.top { position: sticky; top: 0; z-index: 10; background: var(--blue); color: #fff; border-bottom: 2px solid var(--ink); }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
-.mark { font-size: 28px; text-decoration: none; }
+.mark { font-size: 28px; text-decoration: none; color: #fff; }
 .top nav { display: flex; align-items: center; gap: 22px; font-weight: 600; font-size: 16px; }
 .top nav a { text-decoration: none; }
-.top nav a:not(.btn):hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.top nav a:not(.btn):not(.nav-ask):hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.top .nav-ask { white-space: nowrap; background: var(--bulb); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 16px; font-weight: 700; font-size: 15px; }
+.top .nav-ask:hover { background: #fff; }
+.top .btn:hover { background: #fff; border-color: #fff; color: var(--ink); }
+.top a:focus-visible { outline-color: #fff; }
 
 /* Buttons */
 .btn { display: inline-block; background: var(--ink); color: #fff; border: 2px solid var(--ink); padding: 13px 24px; font-weight: 700; font-size: 16px; text-decoration: none; border-radius: 999px; transition: background .15s, color .15s, border-color .15s; }
@@ -47,6 +51,15 @@ a:focus-visible, audio:focus-visible { outline: 3px solid var(--bulb); outline-o
 .hero h1 { font-size: clamp(60px, 9.4vw, 136px); }
 .lede { font-size: clamp(19px, 1.7vw, 23px); line-height: 1.5; margin: 22px 0 0; max-width: 30em; }
 .hero-art { background: var(--blue); border: 2px solid var(--ink); border-bottom: 0; border-radius: 18px 18px 0 0; overflow: hidden; }
+
+/* Ask the hosts feature */
+.feature { background: var(--navy); color: #fff; border-top: 2px solid var(--ink); padding: clamp(36px, 5vw, 60px) 0; }
+.feature-in { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
+.feature .label { color: var(--bulb); }
+.feature h2 { font-size: clamp(34px, 4.6vw, 60px); }
+.feature p:not(.label) { margin: 14px 0 0; font-size: clamp(18px, 1.6vw, 21px); max-width: 30em; }
+.btn-bulb { background: var(--bulb); color: var(--ink); border-color: var(--bulb); font-size: 18px; padding: 16px 30px; white-space: nowrap; }
+.btn-bulb:hover { background: #fff; border-color: #fff; color: var(--ink); }
 
 /* Bands */
 .band { padding: clamp(48px, 7vw, 88px) 0; background: #fff; border-top: 2px solid var(--ink); }
@@ -116,6 +129,7 @@ a:focus-visible, audio:focus-visible { outline: 3px solid var(--bulb); outline-o
 .foot a { color: #fff; }
 
 @media (max-width: 820px) {
+  .top nav a[href$="#about"], .top nav a[href$="#involved"] { display: none; }
   body { font-size: 17px; }
   .hero-in { grid-template-columns: 1fr; }
   .hero-text { padding-bottom: 8px; }
@@ -126,7 +140,10 @@ a:focus-visible, audio:focus-visible { outline: 3px solid var(--bulb); outline-o
   .wrap { width: calc(100% - 36px); }
   .mark { font-size: 23px; }
   .top nav { gap: 14px; font-size: 15px; }
-  .top nav a[href$="#about"], .top nav a[href$="#involved"] { display: none; }
+  .top nav a[href$="#about"], .top nav a[href$="#involved"], .top nav .btn { display: none; }
+  .top .nav-ask { padding: 5px 12px; font-size: 14px; }
+  .top nav { gap: 12px; }
+  .mark { font-size: 21px; }
   .ep { grid-template-columns: 1fr; gap: 4px; }
   .ep-code { font-size: 20px; }
   .buttons .btn { flex: 1 1 auto; text-align: center; }
