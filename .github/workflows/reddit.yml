@@ -1,0 +1,43 @@
+name: Post episodes to Reddit
+# Manual run: choose a dry run (prints what would be posted) or a real one.
+# Daily run: posts at most one new episode, and only when the repository
+# variable REDDIT_AUTOPOST is set to "true".
+on:
+  schedule:
+    - cron: "47 11 * * *"
+  workflow_dispatch:
+    inputs:
+      post:
+        description: "Really post? (off = dry run)"
+        type: boolean
+        default: false
+      max:
+        description: "Most posts to make (0 = all missing)"
+        default: "0"
+permissions:
+  contents: read
+concurrency: reddit-post
+jobs:
+  reddit:
+    if: github.event_name == 'workflow_dispatch' || vars.REDDIT_AUTOPOST == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+      REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+      REDDIT_USERNAME: ${{ secrets.REDDIT_USERNAME }}
+      REDDIT_PASSWORD: ${{ secrets.REDDIT_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dry run
+        if: github.event_name == 'workflow_dispatch' && inputs.post != true
+        run: python -I reddit_post.py --max "${{ inputs.max }}"
+      - name: Post (manual)
+        if: github.event_name == 'workflow_dispatch' && inputs.post == true
+        run: python -I reddit_post.py --post --max "${{ inputs.max }}"
+      - name: Post (daily, one at most)
+        if: github.event_name == 'schedule'
+        run: python -I reddit_post.py --post --max 1
