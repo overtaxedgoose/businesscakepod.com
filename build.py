@@ -312,6 +312,7 @@ def home(description, episodes, forms):
       </div>
       <div class="hero-art">
         <img src="img/businesscake-hosts.jpg" width="1400" height="1070" alt="Patrick and Will eating cake with their hands, a lit light bulb standing in the cake like a candle">
+        <div class="bulb" aria-hidden="true"><b></b><i style="--a:-80deg;--d:70px;--t:1.5s;--w:0s"></i><i style="--a:-30deg;--d:90px;--t:1.9s;--w:0.4s"></i><i style="--a:15deg;--d:60px;--t:1.3s;--w:0.9s"></i><i style="--a:60deg;--d:85px;--t:1.7s;--w:0.2s"></i><i style="--a:110deg;--d:65px;--t:1.6s;--w:1.1s"></i><i style="--a:160deg;--d:90px;--t:2.0s;--w:0.6s"></i><i style="--a:-150deg;--d:75px;--t:1.4s;--w:1.4s"></i><i style="--a:-115deg;--d:95px;--t:1.8s;--w:0.8s"></i><i style="--a:-55deg;--d:55px;--t:1.2s;--w:1.7s"></i><i style="--a:85deg;--d:100px;--t:2.1s;--w:1.3s"></i></div>
       </div>
     </div>
   </section>
