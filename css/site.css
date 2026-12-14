@@ -63,6 +63,21 @@ a:focus-visible, audio:focus-visible { outline: 3px solid var(--bulb); outline-o
 .about h2 { margin-bottom: 18px; }
 .about p { font-size: clamp(18px, 1.6vw, 21px); margin: 0 0 14px; max-width: 34em; }
 
+/* Get involved */
+.band-tint { background: #e9f1f6; }
+.cards { display: grid; gap: 18px; margin-top: 26px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.cards-1 { grid-template-columns: minmax(0, 420px); }
+.card { display: flex; flex-direction: column; background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 24px; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.card:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--blue); }
+.card h3 { margin: 0; font-size: 23px; line-height: 1.2; }
+.card p { margin: 8px 0 18px; }
+.card-go { margin-top: auto; font-weight: 700; color: var(--blue-deep); }
+.card-go::after { content: " →"; }
+.form-embed { max-width: 720px; margin: 0 auto; }
+.form-embed iframe { display: block; width: 100%; border: 0; }
+.form-alt { font-size: 16px; }
+.page-head .lede { max-width: 36em; }
+
 /* Episodes */
 .ep { display: grid; grid-template-columns: 92px 1fr; gap: 20px; padding: 26px 0; border-bottom: 1px solid var(--line); }
 .ep-code { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--blue); text-transform: uppercase; white-space: nowrap; }
@@ -94,7 +109,7 @@ a:focus-visible, audio:focus-visible { outline: 3px solid var(--bulb); outline-o
   .wrap { width: calc(100% - 36px); }
   .mark { font-size: 23px; }
   .top nav { gap: 14px; font-size: 15px; }
-  .top nav a[href$="#about"] { display: none; }
+  .top nav a[href$="#about"], .top nav a[href$="#involved"] { display: none; }
   .ep { grid-template-columns: 1fr; gap: 4px; }
   .ep-code { font-size: 20px; }
   .buttons .btn { flex: 1 1 auto; text-align: center; }

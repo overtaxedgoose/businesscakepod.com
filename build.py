@@ -3,11 +3,13 @@
     python -I build.py            # fetch the feed and rebuild
     python -I build.py feed.xml   # rebuild from a saved copy of the feed
 
-Writes index.html and episodes/index.html. Everything else (css/, img/) is
+Writes index.html, episodes/index.html and a page for each listener form
+that has a link in forms.json. Everything else (css/, img/) is
 static. A scheduled GitHub Action runs this daily so new episodes appear
 without anyone touching the site.
 """
 import html
+import json
 import re
 import sys
 import urllib.request
@@ -20,6 +22,22 @@ SITE = "https://businesscakepod.com"
 APPLE = "https://podcasts.apple.com/us/podcast/businesscake/id1772328085"
 SPOTIFY = "https://open.spotify.com/show/2lxX6n3QRc96jrM6bSVq72"
 BILD = "https://bildnetwork.org/"
+REDDIT = "https://www.reddit.com/r/businesscake/"
+# The two listener forms. Each is a Google Form whose link goes in forms.json;
+# a form with no link yet is left off the site entirely.
+FORMS = {
+    "nominate": {
+        "dir": "nominate", "nav": "Nominate a guest", "title": "Nominate a guest",
+        "intro": "Know someone who should be on BusinessCake? Tell us who they are and why.",
+        "card": "Know someone who should be on the show? Tell us who and why.",
+    },
+    "ask": {
+        "dir": "ask", "nav": "Ask a question", "title": "Ask a question",
+        "intro": "Send Patrick and Will a question to answer on the pod. Give us the context: "
+                 "what you are working on, and what is behind the question.",
+        "card": "Send a question for Patrick and Will to answer on the pod, with the context behind it.",
+    },
+}
 ITUNES = {"itunes": "http://www.itunes.com/dtds/podcast-1.0.dtd"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
@@ -100,10 +118,68 @@ def episode_html(ep, clamp):
 """
 
 
+def load_forms():
+    """FORMS entries that have a Google Form link in forms.json."""
+    cfg = json.loads((ROOT / "forms.json").read_text(encoding="utf-8"))
+    live = {}
+    for key, form in FORMS.items():
+        url = cfg.get(key, {}).get("url", "").strip()
+        if url:
+            if "embedded=true" not in url:
+                url += ("&" if "?" in url else "?") + "embedded=true"
+            live[key] = dict(form, url=url, height=int(cfg[key].get("height", 1400)))
+    return live
+
+
+def involved_band(root, forms):
+    cards = "".join(
+        f"""        <a class="card" href="{root}{f["dir"]}/">
+          <h3>{esc(f["title"])}</h3>
+          <p>{esc(f["card"])}</p>
+          <span class="card-go">Open the form</span>
+        </a>
+""" for f in forms.values())
+    cards += f"""        <a class="card" href="{REDDIT}">
+          <h3>Join the subreddit</h3>
+          <p>Talk about episodes with other listeners on r/businesscake.</p>
+          <span class="card-go">Go to Reddit</span>
+        </a>
+"""
+    return f"""  <section class="band band-tint" id="involved">
+    <div class="wrap">
+      <h2>Get involved</h2>
+      <div class="cards cards-{len(forms) + 1}">
+{cards}      </div>
+    </div>
+  </section>
+"""
+
+
+def form_page(form):
+    body = f"""  <section class="page-head">
+    <div class="wrap">
+      <p class="label">Get involved</p>
+      <h1>{esc(form["title"])}</h1>
+      <p class="lede">{esc(form["intro"])}</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <div class="form-embed">
+        <iframe src="{esc(form["url"])}" title="{esc(form["title"])} form" height="{form["height"]}" loading="lazy">Loading the form…</iframe>
+      </div>
+      <p class="center form-alt">Form not showing? <a href="{esc(form["url"].replace("embedded=true", "").rstrip("?&"))}">Open it in a new page</a>.</p>
+    </div>
+  </section>
+"""
+    return page("../", form["dir"] + "/", f'{form["title"]} — BusinessCake', form["intro"], body)
+
+
 def listen_buttons(root, extra=""):
     return f"""<div class="buttons{extra}">
           <a class="btn" href="{APPLE}">Apple Podcasts</a>
           <a class="btn" href="{SPOTIFY}">Spotify</a>
+          <a class="btn btn-line" href="{REDDIT}">Reddit</a>
           <a class="btn btn-line" href="{FEED_URL}">RSS feed</a>
         </div>"""
 
@@ -139,6 +215,7 @@ def page(root, path, title, description, body):
     <nav aria-label="Main">
       <a href="{root}episodes/">Episodes</a>
       <a href="{root or './'}#about">About</a>
+      <a href="{root or './'}#involved">Get involved</a>
       <a class="btn btn-small" href="{root or './'}#listen">Subscribe</a>
     </nav>
   </div>
@@ -148,7 +225,7 @@ def page(root, path, title, description, body):
 <footer class="foot">
   <div class="wrap foot-in">
     <span>© Bild Network</span>
-    <span>BusinessCake is a <a href="{BILD}">/bild/</a> podcast.</span>
+    <span><a href="{REDDIT}">r/businesscake</a> · BusinessCake is a <a href="{BILD}">/bild/</a> podcast.</span>
   </div>
 </footer>
 </body>
@@ -156,7 +233,7 @@ def page(root, path, title, description, body):
 """
 
 
-def home(description, episodes):
+def home(description, episodes, forms):
     latest = "".join(episode_html(ep, True) for ep in episodes[:HOME_COUNT])
     body = f"""  <section class="hero">
     <div class="wrap hero-in">
@@ -193,6 +270,7 @@ def home(description, episodes):
     </div>
   </section>
 
+{involved_band("", forms)}
   <section class="band band-blue" id="listen">
     <div class="wrap center">
       <h2>Listen and subscribe</h2>
@@ -234,7 +312,11 @@ def main():
     description, episodes = load_episodes(sys.argv[1] if len(sys.argv) > 1 else None)
     if not episodes:
         sys.exit("The feed has no episodes; leaving the site as it is.")
-    (ROOT / "index.html").write_text(home(description, episodes), encoding="utf-8", newline="\n")
+    forms = load_forms()
+    (ROOT / "index.html").write_text(home(description, episodes, forms), encoding="utf-8", newline="\n")
+    for form in forms.values():
+        (ROOT / form["dir"]).mkdir(exist_ok=True)
+        (ROOT / form["dir"] / "index.html").write_text(form_page(form), encoding="utf-8", newline="\n")
     (ROOT / "episodes").mkdir(exist_ok=True)
     (ROOT / "episodes" / "index.html").write_text(archive(description, episodes), encoding="utf-8", newline="\n")
     print(f"Built {len(episodes)} episodes; latest: {episodes[0]['code']} {episodes[0]['title']}")
