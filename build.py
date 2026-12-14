@@ -345,6 +345,16 @@ def home(description, episodes, forms):
     </div>
   </section>
 """
+    ep = episodes[0]
+    body += f"""  <aside class="now" id="now" aria-label="Latest episode">
+    <div class="wrap now-in">
+      <p class="now-title"><span class="now-label">Latest episode</span> {esc(ep["code"])} {esc(ep["title"])}</p>
+      <audio id="now-audio" controls preload="metadata" src="{esc(ep["audio"])}"></audio>
+      <button class="now-close" type="button" aria-label="Close the player">×</button>
+    </div>
+  </aside>
+  <script src="js/player.js"></script>
+"""
     return page("", "", "BusinessCake — a podcast with Patrick & Will", description, body, "ask" in forms)
 
 
